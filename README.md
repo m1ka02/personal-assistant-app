@@ -1,4 +1,4 @@
-# personal-assistant-app
+# Mono
 
 Persönlicher KI-Assistent fürs Handy. Schlicht, schwarz-weiß, viel Arbeit im Hintergrund.
 
