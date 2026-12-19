@@ -31,7 +31,7 @@ const fmt=iso=>new Date(iso).toLocaleString('de-DE',{weekday:'short',day:'2-digi
 const tabs={
   chat(){
     const h=load('chat');
-    view.innerHTML=`<div id="log">${h.length?h.map(x=>`<div class="msg ${x.r}">${esc(x.t)}</div>`).join(''):'<p class="sub">Schreib einfach los.<br>z. B. „Freitag 15 Uhr Zahnarzt“</p>'}</div>
+    view.innerHTML=`<div id="log">${h.length?h.map(x=>`<div class="msg ${x.r}">${esc(x.t)}</div>`).join(''):'<div class="hero"><b>Mono</b><span>Schreib einfach los.</span></div>'}</div>
     <form id="f"><input id="i" placeholder="Nachricht" autocomplete="off"><button type="button" id="mic" aria-label="Sprechen">🎙︎</button><button>↑</button></form>`;
     window.scrollTo(0,document.body.scrollHeight);
     const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -66,7 +66,7 @@ const tabs={
   },
   memory(){
     const m=load('memory');
-    view.innerHTML=`<h1>Gedächtnis</h1><p class="sub">Was der Assistent über dich weiß. Lokal gespeichert.</p>`+
+    view.innerHTML=`<h1>Gedächtnis</h1><p class="sub">Was Mono über dich weiß. Lokal gespeichert.</p>`+
       (m.length?m.map((x,i)=>`<div class="item"><button class="x" data-del="memory:${i}">×</button>${esc(x)}</div>`).join(''):'<p class="empty">Noch leer.</p>');
   }
 };
