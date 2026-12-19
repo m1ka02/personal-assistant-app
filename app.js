@@ -32,7 +32,7 @@ const tabs={
   chat(){
     const h=load('chat');
     view.innerHTML=`<div id="log">${h.length?h.map(x=>`<div class="msg ${x.r}">${esc(x.t)}</div>`).join(''):'<p class="sub">Schreib einfach los.<br>z. B. „Freitag 15 Uhr Zahnarzt“</p>'}</div>
-    <form id="f"><input id="i" placeholder="Nachricht" autocomplete="off"><button type="button" id="mic" aria-label="Sprechen">●</button><button>↑</button></form>`;
+    <form id="f"><input id="i" placeholder="Nachricht" autocomplete="off"><button type="button" id="mic" aria-label="Sprechen">🎙︎</button><button>↑</button></form>`;
     window.scrollTo(0,document.body.scrollHeight);
     const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
     if(!SR)$('#mic').style.display='none';

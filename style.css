@@ -15,13 +15,13 @@ textarea{width:100%;min-height:150px;background:transparent;color:var(--fg);bord
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;padding:10px 10px calc(env(safe-area-inset-bottom) + 10px);background:var(--bg);border-top:1px solid var(--line)}
 nav button{flex:1;background:none;border:0;color:var(--dim);font:500 15px inherit;padding:10px}
 nav button.on{color:var(--fg);font-weight:700}
-#log{display:flex;flex-direction:column;gap:8px;padding-bottom:70px}
+#log{display:flex;flex-direction:column;gap:8px;padding-bottom:150px}
 .msg{max-width:80%;padding:10px 14px;border-radius:18px;white-space:pre-wrap}
 .msg.me{align-self:flex-end;background:var(--fg);color:var(--bg)}
 .msg.ai{align-self:flex-start;border:1px solid var(--line)}
 #f{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 58px);display:flex;gap:8px;padding:10px 16px;background:var(--bg)}
 #f input{flex:1;background:transparent;color:var(--fg);border:1px solid var(--line);border-radius:22px;padding:11px 16px;font:inherit}
 #f button{width:44px;border:0;border-radius:50%;background:var(--fg);color:var(--bg);font-size:20px}
-#f #mic{background:transparent;color:var(--fg);border:1px solid var(--line);font-size:16px}
-#f #mic.rec{background:var(--fg);color:var(--bg);animation:p 1s infinite}
+#f #mic{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 128px);width:68px;height:68px;border-radius:50%;background:var(--fg);color:var(--bg);border:0;font-size:26px;box-shadow:0 0 0 6px var(--bg)}
+#f #mic.rec{animation:p 1s infinite;box-shadow:0 0 0 6px var(--bg),0 0 0 8px var(--fg)}
 @keyframes p{50%{opacity:.4}}
