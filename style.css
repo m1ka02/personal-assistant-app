@@ -32,3 +32,5 @@ body.locked nav,body.locked #f{display:none}
 #lf input{background:var(--card);color:var(--fg);border:0;border-radius:16px;padding:15px;font:inherit;font-size:22px;text-align:center;letter-spacing:.3em;outline:none}
 #lf input#pin2{letter-spacing:normal;font-size:17px}
 .btn{width:100%;padding:15px;border:0;border-radius:16px;background:var(--fg);color:var(--bg);font:600 17px inherit}
+.item.clash{background:rgba(255,69,58,.12);box-shadow:inset 3px 0 0 #ff453a}
+.item em{font-style:normal;color:#ff453a;font-weight:600}

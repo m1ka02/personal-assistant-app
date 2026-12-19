@@ -55,7 +55,7 @@ const tabs={
     const ev=load('events').sort((a,b)=>a.when.localeCompare(b.when));
     const clash=new Set(ev.filter((e,i)=>ev.some((o,j)=>i!==j&&Math.abs(new Date(o.when)-new Date(e.when))<36e5)).map(e=>e.when));
     view.innerHTML=`<h1>Heute</h1><p class="sub">${new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}</p>`+
-      (ev.length?ev.map((e,i)=>`<div class="item"><button class="x" data-del="events:${i}">×</button><b>${esc(e.title)}</b><span>${fmt(e.when)}${clash.has(e.when)?' · Überschneidung':''}</span></div>`).join(''):'<p class="empty">Noch nichts. Gib im Eingang eine Nachricht ein.</p>');
+      (ev.length?ev.map((e,i)=>`<div class="item${clash.has(e.when)?' clash':''}"><button class="x" data-del="events:${i}">×</button><b>${esc(e.title)}</b><span>${fmt(e.when)}${clash.has(e.when)?' · <em>⚠︎ Überschneidung</em>':''}</span></div>`).join(''):'<p class="empty">Noch nichts. Gib im Eingang eine Nachricht ein.</p>');
   },
   inbox(){
     view.innerHTML=`<h1>Eingang</h1><p class="sub">Text einfügen. Der Assistent trägt ein und merkt sich, ohne zu fragen.</p>
