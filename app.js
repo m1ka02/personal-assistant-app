@@ -35,15 +35,16 @@ const tabs={
     <form id="f"><input id="i" placeholder="Nachricht" autocomplete="off"><button type="button" id="mic" aria-label="Sprechen">🎙︎</button><button>↑</button></form>`;
     window.scrollTo(0,document.body.scrollHeight);
     const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-    if(!SR)$('#mic').style.display='none';
+    const note=t=>{$('#i').placeholder=t;};
+    if(!SR)$('#mic').onclick=()=>note('Spracheingabe wird hier nicht unterstützt');
     else $('#mic').onclick=()=>{
       const b=$('#mic');if(b.classList.contains('rec')){window._rec&&window._rec.stop();return;}
       const r=window._rec=new SR();r.lang='de-DE';r.interimResults=true;r.continuous=false;
       r.onstart=()=>b.classList.add('rec');
       r.onresult=ev=>{$('#i').value=[...ev.results].map(x=>x[0].transcript).join(' ');};
       r.onend=()=>{b.classList.remove('rec');if($('#i').value.trim())$('#f').requestSubmit();};
-      r.onerror=()=>b.classList.remove('rec');
-      r.start();};
+      r.onerror=ev=>{b.classList.remove('rec');note('Fehler: '+ev.error+(ev.error==='not-allowed'?' (Mikrofon/Diktierfunktion erlauben)':''));};
+      try{r.start();}catch(x){note('Fehler: '+x.message);}};
     $('#f').onsubmit=e=>{e.preventDefault();const t=$('#i').value.trim();if(!t)return;
       const a=analyse(t);save('events',[...load('events'),...a.events]);save('memory',[...load('memory'),...a.memories]);
       let r=[];a.events.forEach(ev=>r.push(`Eingetragen: ${ev.title}, ${fmt(ev.when)}`));a.memories.forEach(x=>r.push(`Gemerkt: ${x}`));
