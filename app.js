@@ -39,11 +39,11 @@ const tabs={
     if(!SR)$('#mic').onclick=()=>note('Spracheingabe wird hier nicht unterstützt');
     else $('#mic').onclick=()=>{
       const b=$('#mic');if(b.classList.contains('rec')){window._rec&&window._rec.stop();return;}
-      const r=window._rec=new SR();r.lang='de-DE';r.interimResults=true;r.continuous=false;
+      const r=window._rec=new SR();r.lang='de-DE';r.interimResults=true;r.continuous=true;
       r.onstart=()=>b.classList.add('rec');
       r.onresult=ev=>{$('#i').value=[...ev.results].map(x=>x[0].transcript).join(' ');};
       r.onend=()=>{b.classList.remove('rec');if($('#i').value.trim())$('#f').requestSubmit();};
-      r.onerror=ev=>{b.classList.remove('rec');note('Fehler: '+ev.error+(ev.error==='not-allowed'?' (Mikrofon/Diktierfunktion erlauben)':''));};
+      r.onerror=ev=>{b.classList.remove('rec');note(ev.error==='aborted'||ev.error==='no-speech'?'Hat nicht geklappt. Nutze das Mikrofon auf der Tastatur':'Fehler: '+ev.error+(ev.error==='not-allowed'?' (Mikrofon/Diktierfunktion erlauben)':''));};
       try{r.start();}catch(x){note('Fehler: '+x.message);}};
     $('#f').onsubmit=e=>{e.preventDefault();const t=$('#i').value.trim();if(!t)return;
       const a=analyse(t);save('events',[...load('events'),...a.events]);save('memory',[...load('memory'),...a.memories]);
