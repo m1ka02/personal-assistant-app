@@ -18,3 +18,7 @@ Ordner über HTTPS ausliefern (z. B. GitHub Pages oder lokal `python3 -m http.se
 ## Nächste Schritte
 
 KI-Anbindung, Kalender-/Mail-Zugriff mit Einwilligung, Hintergrundverarbeitung, Datenschutz-Konzept.
+
+## Plan: Regeln zuerst, KI nur bei Bedarf
+
+Eingaben laufen erst durch die einfachen Regeln (Termine, „merk dir …“). Nur was sie nicht verstehen, geht an eine KI. Das spart Kosten und ist schneller. Offen: lokales Modell oder Cloud, und wie Daten geschützt werden.
