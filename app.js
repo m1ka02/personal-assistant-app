@@ -4,21 +4,42 @@ const load=k=>JSON.parse(localStorage.getItem(k)||'[]'), save=(k,v)=>localStorag
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 // Einfache lokale "Verständnis"-Logik (Platzhalter für später: echte KI)
+const WD=['sonntag','montag','dienstag','mittwoch','donnerstag','freitag','samstag'];
+function parseWhen(t){
+  const l=t.toLowerCase(),now=new Date();let d=null,m;
+  if((m=l.match(/(\d{1,2})\.(\d{1,2})\.(\d{2,4})?/))){const y=m[3]?(m[3].length==2?2000+ +m[3]:+m[3]):now.getFullYear();d=new Date(y,m[2]-1,+m[1]);}
+  else if(/übermorgen/.test(l)){d=new Date(now);d.setDate(d.getDate()+2);}
+  else if(/morgen/.test(l)){d=new Date(now);d.setDate(d.getDate()+1);}
+  else if(/heute/.test(l)){d=new Date(now);}
+  else{const i=WD.findIndex(w=>l.includes(w));if(i>=0){d=new Date(now);let diff=(i-now.getDay()+7)%7;if(diff==0)diff=7;d.setDate(d.getDate()+diff);}}
+  if(!d)return null;
+  let h=9,mi=0;if((m=l.match(/(\d{1,2})(?:[:.](\d{2}))?\s*uhr/)||l.match(/\b(\d{1,2})[:.](\d{2})\b/))){h=+m[1];mi=+(m[2]||0);}
+  d.setHours(h,mi,0,0);return d;
+}
 function analyse(text){
-  const out={events:[],memories:[],notes:[]};
-  const re=/(\d{1,2})\.(\d{1,2})\.(\d{2,4})?(?:[^\d]{1,12}(\d{1,2})[:.](\d{2}))?/g; let m;
-  while((m=re.exec(text))){
-    const y=m[3]?(m[3].length==2?2000+ +m[3]:+m[3]):new Date().getFullYear();
-    const d=new Date(y,m[2]-1,+m[1],m[4]||9,m[5]||0);
-    if(!isNaN(d)){const first=text.split('\n').find(l=>l.trim())||'Termin';
-      out.events.push({title:first.slice(0,60),when:d.toISOString()});}
-  }
-  (text.match(/(?:ich mag|ich bevorzuge|mein[e]? lieblings\w*)[^.\n]*/gi)||[]).forEach(x=>out.memories.push(x.trim()));
+  const out={events:[],memories:[]};
+  text.split('\n').map(x=>x.trim()).filter(Boolean).forEach(line=>{
+    if(/^(merk dir|merke dir|ich mag|ich bevorzuge|mein[e]? lieblings)/i.test(line)){out.memories.push(line.replace(/^(merk dir|merke dir)[:,]?\s*/i,''));return;}
+    const d=parseWhen(line);
+    if(d){const title=line.replace(/\b(heute|übermorgen|morgen|um|am|\d{1,2}[:.]\d{2}|\d{1,2}\s*uhr|\d{1,2}\.\d{1,2}\.(\d{2,4})?|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)\b/gi,'').replace(/\s+/g,' ').trim()||'Termin';
+      out.events.push({title:title.charAt(0).toUpperCase()+title.slice(1),when:d.toISOString()});}
+  });
   return out;
 }
 const fmt=iso=>new Date(iso).toLocaleString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 
 const tabs={
+  chat(){
+    const h=load('chat');
+    view.innerHTML=`<div id="log">${h.length?h.map(x=>`<div class="msg ${x.r}">${esc(x.t)}</div>`).join(''):'<p class="sub">Schreib einfach los.<br>z. B. „Freitag 15 Uhr Zahnarzt“</p>'}</div>
+    <form id="f"><input id="i" placeholder="Nachricht" autocomplete="off"><button>↑</button></form>`;
+    window.scrollTo(0,document.body.scrollHeight);
+    $('#f').onsubmit=e=>{e.preventDefault();const t=$('#i').value.trim();if(!t)return;
+      const a=analyse(t);save('events',[...load('events'),...a.events]);save('memory',[...load('memory'),...a.memories]);
+      let r=[];a.events.forEach(ev=>r.push(`Eingetragen: ${ev.title}, ${fmt(ev.when)}`));a.memories.forEach(x=>r.push(`Gemerkt: ${x}`));
+      if(!r.length)r.push('Notiert. (Ohne KI verstehe ich noch nur Termine und „merk dir …“.)');
+      save('chat',[...h,{r:'me',t},{r:'ai',t:r.join('\n')}]);tabs.chat();};
+  },
   today(){
     const ev=load('events').sort((a,b)=>a.when.localeCompare(b.when));
     const clash=new Set(ev.filter((e,i)=>ev.some((o,j)=>i!==j&&Math.abs(new Date(o.when)-new Date(e.when))<36e5)).map(e=>e.when));
@@ -38,9 +59,9 @@ const tabs={
       (m.length?m.map((x,i)=>`<div class="item"><button class="x" data-del="memory:${i}">×</button>${esc(x)}</div>`).join(''):'<p class="empty">Noch leer.</p>');
   }
 };
-let cur='today';
+let cur='chat';
 function show(t){cur=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));tabs[t]();}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
 view.addEventListener('click',e=>{const d=e.target.dataset.del;if(!d)return;const[k,i]=d.split(':');const a=load(k);a.splice(+i,1);save(k,a);show(cur);});
-show('today');
+show('chat');
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');

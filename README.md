@@ -7,7 +7,7 @@ Persönlicher KI-Assistent fürs Handy. Schlicht, schwarz-weiß, viel Arbeit im 
 Installierbare Web-App (PWA), keine Abhängigkeiten, kein Build. Alles läuft lokal im Browser, es werden keine Daten verschickt.
 
 - **Heute**: Termine, Überschneidungen werden markiert
-- **Eingang**: Text (z. B. Mail) einfügen, Termine werden ohne Rückfrage eingetragen, Vorlieben gemerkt (einfache Regeln als Platzhalter für echte KI)
+- **Mono (Chat)**: Startseite. Du schreibst z. B. „Freitag 15 Uhr Zahnarzt“, Mono trägt Termine ein und merkt sich Vorlieben („merk dir …“). Einfache Regeln als Platzhalter für echte KI
 - **Gedächtnis**: gemerkte Informationen, löschbar
 
 ## Auf dem Handy testen
