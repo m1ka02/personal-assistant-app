@@ -74,5 +74,27 @@ let cur='chat';
 function show(t){cur=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));tabs[t]();}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
 view.addEventListener('click',e=>{const d=e.target.dataset.del;if(!d)return;const[k,i]=d.split(':');const a=load(k);a.splice(+i,1);save(k,a);show(cur);});
-show('chat');
+
+// --- Sperre (PIN): schützt die Ansicht auf diesem Gerät. Kein Konto, keine Server.
+const enc=new TextEncoder(),b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function hashPin(pin,salt){const k=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveBits']);
+  return b64(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:200000},k,256));}
+function lockScreen(setup,done){
+  document.body.classList.add('locked');
+  view.innerHTML=`<div class="hero"><b>Mono</b><span>${setup?'Wähle eine PIN (4–8 Ziffern)':'PIN eingeben'}</span>
+  <form id="lf"><input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" minlength="4" maxlength="8" autocomplete="off" autofocus>
+  ${setup?'<input id="pin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="Wiederholen" autocomplete="off">':''}
+  <button class="btn">${setup?'Speichern':'Entsperren'}</button><p id="le" class="sub"></p></form></div>`;
+  $('#lf').onsubmit=async e=>{e.preventDefault();const p=$('#pin').value,err=$('#le');
+    if(!/^\d{4,8}$/.test(p)){err.textContent='4–8 Ziffern bitte.';return;}
+    if(setup){if(p!==$('#pin2').value){err.textContent='PINs stimmen nicht überein.';return;}
+      const salt=crypto.getRandomValues(new Uint8Array(16));localStorage.setItem('pin',JSON.stringify({s:b64(salt),h:await hashPin(p,salt)}));}
+    else{const r=JSON.parse(localStorage.getItem('pin'));if(await hashPin(p,unb64(r.s))!==r.h){err.textContent='Falsche PIN.';$('#pin').value='';return;}}
+    document.body.classList.remove('locked');done();};
+}
+function gate(done){lockScreen(!localStorage.getItem('pin'),done);}
+let hiddenAt=0;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();
+  else if(hiddenAt&&Date.now()-hiddenAt>60000&&localStorage.getItem('pin')&&!document.body.classList.contains('locked'))gate(()=>show(cur));});
+gate(()=>show('chat'));
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update());
