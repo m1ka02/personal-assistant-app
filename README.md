@@ -8,6 +8,7 @@ Installierbare Web-App (PWA), keine Abhängigkeiten, kein Build. Alles läuft lo
 
 - **Heute**: Termine, Überschneidungen werden markiert
 - **Mono (Chat)**: Startseite. Du schreibst z. B. „Freitag 15 Uhr Zahnarzt“, Mono trägt Termine ein und merkt sich Vorlieben („merk dir …“). Einfache Regeln als Platzhalter für echte KI
+  Sprachmodus: Mikrofon-Taste im Chat (Web Speech API, Deutsch). Auf dem iPhone verarbeitet Apple die Sprache, nicht lokal.
 - **Gedächtnis**: gemerkte Informationen, löschbar
 
 ## Auf dem Handy testen

@@ -22,3 +22,6 @@ nav button.on{color:var(--fg);font-weight:700}
 #f{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 58px);display:flex;gap:8px;padding:10px 16px;background:var(--bg)}
 #f input{flex:1;background:transparent;color:var(--fg);border:1px solid var(--line);border-radius:22px;padding:11px 16px;font:inherit}
 #f button{width:44px;border:0;border-radius:50%;background:var(--fg);color:var(--bg);font-size:20px}
+#f #mic{background:transparent;color:var(--fg);border:1px solid var(--line);font-size:16px}
+#f #mic.rec{background:var(--fg);color:var(--bg);animation:p 1s infinite}
+@keyframes p{50%{opacity:.4}}

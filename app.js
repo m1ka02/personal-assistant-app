@@ -32,8 +32,18 @@ const tabs={
   chat(){
     const h=load('chat');
     view.innerHTML=`<div id="log">${h.length?h.map(x=>`<div class="msg ${x.r}">${esc(x.t)}</div>`).join(''):'<p class="sub">Schreib einfach los.<br>z. B. „Freitag 15 Uhr Zahnarzt“</p>'}</div>
-    <form id="f"><input id="i" placeholder="Nachricht" autocomplete="off"><button>↑</button></form>`;
+    <form id="f"><input id="i" placeholder="Nachricht" autocomplete="off"><button type="button" id="mic" aria-label="Sprechen">●</button><button>↑</button></form>`;
     window.scrollTo(0,document.body.scrollHeight);
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR)$('#mic').style.display='none';
+    else $('#mic').onclick=()=>{
+      const b=$('#mic');if(b.classList.contains('rec')){window._rec&&window._rec.stop();return;}
+      const r=window._rec=new SR();r.lang='de-DE';r.interimResults=true;r.continuous=false;
+      r.onstart=()=>b.classList.add('rec');
+      r.onresult=ev=>{$('#i').value=[...ev.results].map(x=>x[0].transcript).join(' ');};
+      r.onend=()=>{b.classList.remove('rec');if($('#i').value.trim())$('#f').requestSubmit();};
+      r.onerror=()=>b.classList.remove('rec');
+      r.start();};
     $('#f').onsubmit=e=>{e.preventDefault();const t=$('#i').value.trim();if(!t)return;
       const a=analyse(t);save('events',[...load('events'),...a.events]);save('memory',[...load('memory'),...a.memories]);
       let r=[];a.events.forEach(ev=>r.push(`Eingetragen: ${ev.title}, ${fmt(ev.when)}`));a.memories.forEach(x=>r.push(`Gemerkt: ${x}`));
