@@ -75,4 +75,4 @@ function show(t){cur=t;document.querySelectorAll('nav button').forEach(b=>b.clas
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
 view.addEventListener('click',e=>{const d=e.target.dataset.del;if(!d)return;const[k,i]=d.split(':');const a=load(k);a.splice(+i,1);save(k,a);show(cur);});
 show('chat');
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update());
